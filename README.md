@@ -57,9 +57,13 @@ All four modules are in `mobly.controllers.android_device_lib.services`.
 
 OpenCV and NumPy are no longer needed.
 
-Version 2.0.0 was tested on a Linux host with FFmpeg 9.0, a Pixel 8 and an
-Android Emulator (API 35). macOS hosts are expected to work but are not part of
-release testing. On Windows hosts, audio recording is not available.
+Version 2.0.0 was tested on a Linux host with FFmpeg 9.0. The package installed
+from PyPI was run on real devices with API levels 24 to 37: Pixel phones, phones
+from Samsung, Xiaomi, OnePlus, Oppo, Sony and Motorola, tablets, foldables,
+Wear OS watches, an Android Automotive head unit and an Android TV. An Android
+Emulator (API 35) was tested before the release. macOS hosts are expected to
+work but are not part of release testing. On Windows hosts, audio recording is
+not available and video recording has not been tested.
 
 ## Installation
 
@@ -230,7 +234,12 @@ self.dut.services.register(
 -   With `enable_audio=True`, `save_audio_file=True` also saves the audio of
     each test as a separate WAV file,
     `only_audio,<serial>,<model>,<time>.wav`, next to the video.
--   On Windows hosts the recorder logs a warning and records video only.
+-   scrcpy can capture audio only on devices with Android 11 or later, and the
+    `PLAYBACK` source needs Android 13 or later. Recording audio from older
+    devices has not been tested.
+-   On Windows hosts audio is not recorded: the recorder logs a warning and
+    continues without audio. Video recording on Windows hosts has not been
+    tested.
 
 ## Using a recorder directly
 
@@ -409,6 +418,16 @@ pip install "mobly-android-screen-recorder<2"
     recorder was stopped or reconnecting in the middle of a test, so it can be
     shorter than the video. The audio track inside the MP4 file is padded and
     stays aligned with the video.
+-   `ScreenRecorder` depends on the `screenrecord` program of the device and
+    does not report a failure: if no video can be produced, it raises no error
+    and returns no files. In testing this happened on an Oppo and a OnePlus
+    phone with Android 14 and on an Android Automotive head unit, where the
+    device's own `screenrecord` fails, and on a phone with Android 7.0.
+    `ScreenRecorderV2` and `VideoService` recorded on all of these devices;
+    `VideoService` uses `ScreenRecorderV2` on physical devices.
+-   `ScreenRecorder` writes video frames only when the screen changes, so the
+    video of a screen that does not change can be much shorter than the time
+    recorded.
 
 ## What the scrcpy recorder does on the device
 
