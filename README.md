@@ -71,6 +71,13 @@ not available and video recording has not been tested.
 pip install mobly-android-screen-recorder
 ```
 
+Install the package into the same Python environment as Mobly. Its modules are
+installed inside Mobly's own package,
+`mobly.controllers.android_device_lib.services`, and Python looks for them only
+in the folder where Mobly itself is installed. If Mobly and this package end up
+in different folders, for example when one of them is installed with
+`pip install --target`, the imports fail (see "Troubleshooting" below).
+
 ## Quick start
 
 Connect a device, unlock it, and create these two files.
@@ -400,6 +407,15 @@ pip install "mobly-android-screen-recorder<2"
 -   `TypeError: Configs.__init__() got an unexpected keyword argument 'enable_audio'`
 
     The code was written for 1.0.x. See "Upgrading from 1.0.x" above.
+
+-   `ImportError: cannot import name 'video_service' from 'mobly.controllers.android_device_lib.services'`,
+    or
+    `ModuleNotFoundError: No module named 'mobly.controllers.android_device_lib.services.video_service'`
+
+    Mobly and this package are installed in different folders, so Python does
+    not find the recorder modules. Install both into the same Python
+    environment (see "Installation" above). The same error can name
+    `screen_recorder_v2`, `screen_recorder` or `goldfish_screen_recorder`.
 
 ## Known limitations
 
